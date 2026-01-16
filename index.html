@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bounded Catallaxy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #e8e8e8;
+            --fg-dim: #888;
+            --fg-dimmer: #555;
+            --accent: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: var(--fg);
+            color: var(--bg);
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: var(--bg);
+            border-bottom: 1px solid #151515;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            color: var(--fg);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--fg-dim);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        html {
+            font-size: 18px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--fg);
+            font-family: 'EB Garamond', Georgia, serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 140px 40px 80px;
+        }
+
+        .mark {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3rem;
+            font-weight: 400;
+            color: var(--fg);
+            letter-spacing: -0.05em;
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .title {
+            font-size: 2.4rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.1s forwards;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--fg-dim);
+            font-style: italic;
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.2s forwards;
+        }
+
+        .description {
+            font-size: 1rem;
+            color: var(--fg-dim);
+            line-height: 1.7;
+            margin-bottom: 80px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.25s forwards;
+        }
+
+        .section {
+            margin-bottom: 64px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .section:nth-child(5) { animation-delay: 0.35s; }
+        .section:nth-child(6) { animation-delay: 0.45s; }
+        .section:nth-child(7) { animation-delay: 0.55s; }
+
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--fg-dimmer);
+            margin-bottom: 24px;
+        }
+
+        .paper {
+            margin-bottom: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .paper:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .paper-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .paper-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--fg-dimmer);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .paper-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--fg-dimmer);
+            letter-spacing: 0.05em;
+        }
+
+        .paper-title {
+            font-size: 1.15rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--fg);
+            transition: color 0.2s ease;
+            cursor: default;
+        }
+
+        .paper:hover .paper-title {
+            color: var(--accent);
+        }
+
+        .paper-abstract {
+            font-size: 0.9rem;
+            color: var(--fg-dim);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .paper-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--fg-dimmer);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pdf-icon {
+            opacity: 0.4;
+        }
+
+        .writing-list {
+            list-style: none;
+        }
+
+        .writing-item {
+            margin-bottom: 12px;
+        }
+
+        .writing-item a {
+            color: var(--fg-dim);
+            text-decoration: none;
+            transition: color 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .writing-item a:hover {
+            color: var(--accent);
+        }
+
+        .contact-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .contact-link {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--fg-dim);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .contact-link:hover {
+            color: var(--accent);
+        }
+
+        .divider {
+            width: 40px;
+            height: 1px;
+            background: var(--fg-dimmer);
+            margin: 80px 0;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.6s forwards;
+        }
+
+        .footer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--fg-dimmer);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.7s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            html {
+                font-size: 16px;
+            }
+
+            .nav {
+                padding: 16px 24px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .nav-links a {
+                font-size: 0.65rem;
+            }
+
+            .container {
+                padding: 100px 24px 60px;
+            }
+
+            .mark {
+                font-size: 3rem;
+                margin-bottom: 32px;
+            }
+
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .tagline {
+                margin-bottom: 24px;
+            }
+
+            .description {
+                margin-bottom: 56px;
+            }
+
+            .section {
+                margin-bottom: 48px;
+            }
+
+            .paper-header {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <span class="nav-logo">⌐</span>
+        <div class="nav-links">
+            <a href="#research">Research</a>
+            <a href="#tools">Tools</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <p class="description" style="margin-bottom: 24px;">A small team of operators and engineers that have been building frontier onchain technology and verifiably published top-tier academic work.</p>
+        
+        <h1 class="title">Bounded Catallaxy</h1>
+        
+        <p class="tagline">"Draw a distinction and a universe comes into being."</p>
+
+        <p class="description">Humans are embedded in complex adaptive systems. We deal with them the best we can. By combining frontier engineering and research, we study points of failure in order, legibility and equilibria for understanding and arbitrage.</p>
+
+        <div class="section" id="research">
+            <div class="section-title">Research</div>
+            
+            <div class="paper">
+                <div class="paper-header">
+                    <span class="paper-number">Working Paper No. 001</span>
+                    <span class="paper-date">January 2026</span>
+                </div>
+                <div class="paper-title">Seeing Like A Market: Event Contracts and Market Topology</div>
+                <div class="paper-abstract">On the structural displacement of dealer-intermediated derivatives by emergent prediction markets for binary contingent claims.</div>
+                <div class="paper-status"><span class="pdf-icon">○</span> Forthcoming</div>
+            </div>
+            
+            <div class="paper">
+                <div class="paper-header">
+                    <span class="paper-number">Working Paper No. 002</span>
+                    <span class="paper-date">January 2026</span>
+                </div>
+                <div class="paper-title">Dating Market Dynamics: An ICAPM Extension with Asymmetric Volatility Structure</div>
+                <div class="paper-abstract">Applying variance risk premium and mechanism design frameworks to explain non-clearing equilibria in modern coupling markets.</div>
+                <div class="paper-status"><span class="pdf-icon">○</span> Forthcoming</div>
+            </div>
+            
+            <div class="paper">
+                <div class="paper-header">
+                    <span class="paper-number">Working Paper No. 003</span>
+                    <span class="paper-date">2026</span>
+                </div>
+                <div class="paper-title">The Ontology of Legibility</div>
+                <div class="paper-abstract">Distinction as ontological primitive. On the structure of derivability space and the conditions of epistemic emergence.</div>
+                <div class="paper-status"><span class="pdf-icon">○</span> Forthcoming</div>
+            </div>
+        </div>
+
+        <div class="section" id="tools">
+            <div class="section-title">Tools / Fun / Repos</div>
+            
+            <div class="paper">
+                <div class="paper-header">
+                    <span class="paper-number">Open Source</span>
+                    <span class="paper-date">GitHub →</span>
+                </div>
+                <div class="paper-title">Seeing Like A Market</div>
+                <div class="paper-abstract">Data, code and replication files for WP-001. Full empirical pipeline for variance risk premium decomposition across prediction markets and TradFi derivatives.</div>
+            </div>
+            
+            <div class="paper">
+                <div class="paper-header">
+                    <span class="paper-number">Demo</span>
+                    <span class="paper-date">Try it →</span>
+                </div>
+                <div class="paper-title">ICAPM-VRP Dating Coach</div>
+                <div class="paper-abstract">Asymmetric volatility for your love life. Applies variance risk premium and mechanism design frameworks to your romantic portfolio.</div>
+            </div>
+            
+            <div class="paper">
+                <div class="paper-header">
+                    <span class="paper-number">Infrastructure</span>
+                    <span class="paper-date">Docs →</span>
+                </div>
+                <div class="paper-title">iGaming Execution Engine</div>
+                <div class="paper-abstract">Trade infrastructure for iGaming surfaces. Order matching, settlement, and risk primitives extracted from 39 months of production operation.</div>
+            </div>
+        </div>
+
+        <div class="section" id="contact">
+            <div class="section-title">Contact</div>
+            <div class="contact-links">
+                <a href="https://twitter.com/lzminsky" class="contact-link" target="_blank" rel="noopener">@lzminsky</a>
+                <a href="mailto:research@boundedcatallaxy.com" class="contact-link">research@boundedcatallaxy.com</a>
+            </div>
+       
