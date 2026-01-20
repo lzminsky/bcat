@@ -186,6 +186,16 @@
             cursor: default;
         }
 
+        a.paper-title {
+            display: block;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        a.paper-title:hover {
+            color: var(--accent);
+        }
+
         .paper:hover .paper-title {
             color: var(--accent);
         }
@@ -206,6 +216,14 @@
             display: flex;
             align-items: center;
             gap: 8px;
+        }
+
+        .paper-status a {
+            transition: color 0.2s ease;
+        }
+
+        .paper-status a:hover {
+            color: var(--accent) !important;
         }
 
         .pdf-icon {
@@ -365,9 +383,9 @@
                     <span class="paper-number">Working Paper No. 002</span>
                     <span class="paper-date">January 2026</span>
                 </div>
-                <div class="paper-title">Dating Market Dynamics: An ICAPM Extension with Asymmetric Volatility Structure</div>
+                <a href="/Commitment_Market_Dynamics_v2.pdf" class="paper-title" target="_blank" rel="noopener">Dating Market Dynamics: An ICAPM Extension with Asymmetric Volatility Structure</a>
                 <div class="paper-abstract">Applying variance risk premium and mechanism design frameworks to explain non-clearing equilibria in modern coupling markets.</div>
-                <div class="paper-status"><span class="pdf-icon">○</span> Forthcoming</div>
+                <div class="paper-status"><a href="/Commitment_Market_Dynamics_v2.pdf" target="_blank" rel="noopener" style="color: var(--fg-dim); text-decoration: none;">PDF ↗</a></div>
             </div>
             
             <div class="paper">
